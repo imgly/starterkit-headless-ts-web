@@ -44,8 +44,10 @@ function configureDesign(engine) {
     tag: 'Effects',
     code: String.raw`function configureDesign(engine) {
   const images = engine.block.findByType('graphic')
-    .filter(id => engine.block.getType(engine.block.getFill(id))
-      .endsWith('/image'));
+    .filter(id => {
+      const fill = engine.block.getFill(id);
+      return fill != null && engine.block.getType(fill).endsWith('/image');
+    });
 
   for (const image of images) {
     const effect = engine.block.createEffect('adjustments');
@@ -82,6 +84,7 @@ function configureDesign(engine) {
 
   for (const graphic of engine.block.findByType('graphic')) {
     const fill = engine.block.getFill(graphic);
+    if (fill == null) continue;
     const type = engine.block.getType(fill);
 
     if (type.endsWith('/color') && engine.block.isFillEnabled(graphic)) {
